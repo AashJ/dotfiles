@@ -213,7 +213,7 @@ vim.keymap.set('n', '<leader>r', '<cmd>edit<CR>', { desc = '[R]eload current buf
 -- vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
 -- vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
--- Split, tmux, and Herdr navigation is configured in custom/plugins/tmux-navigation.lua.
+-- Split, tmux, Herdr, and Rex navigation is configured in custom/plugins/tmux-navigation.lua.
 
 -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
 -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
@@ -968,6 +968,13 @@ require('lazy').setup({
         end
       end
 
+      local minifiles_navigate = function(key)
+        return function()
+          focus_minifiles_target()
+          require('custom.navigation').move(key)
+        end
+      end
+
       local minifiles_synchronize_on_write = function(buf_id)
         if MiniFiles.synchronize() ~= true then return end
 
@@ -1000,10 +1007,10 @@ require('lazy').setup({
           })
 
           vim.keymap.set('n', '<CR>', MiniFiles.go_in, { buffer = buf_id, desc = 'Open entry' })
-          vim.keymap.set('n', '<C-h>', minifiles_tmux_navigate 'TmuxNavigateLeft', { buffer = buf_id, desc = 'Tmux left' })
-          vim.keymap.set('n', '<C-j>', minifiles_tmux_navigate 'TmuxNavigateDown', { buffer = buf_id, desc = 'Tmux down' })
-          vim.keymap.set('n', '<C-k>', minifiles_tmux_navigate 'TmuxNavigateUp', { buffer = buf_id, desc = 'Tmux up' })
-          vim.keymap.set('n', '<C-l>', minifiles_tmux_navigate 'TmuxNavigateRight', { buffer = buf_id, desc = 'Tmux right' })
+          vim.keymap.set('n', '<C-h>', minifiles_navigate 'h', { buffer = buf_id, desc = 'Move left' })
+          vim.keymap.set('n', '<C-j>', minifiles_navigate 'j', { buffer = buf_id, desc = 'Move down' })
+          vim.keymap.set('n', '<C-k>', minifiles_navigate 'k', { buffer = buf_id, desc = 'Move up' })
+          vim.keymap.set('n', '<C-l>', minifiles_navigate 'l', { buffer = buf_id, desc = 'Move right' })
           vim.keymap.set('n', '<C-\\>', minifiles_tmux_navigate 'TmuxNavigatePrevious', { buffer = buf_id, desc = 'Tmux previous' })
         end,
       })
