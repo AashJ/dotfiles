@@ -8,6 +8,7 @@ LINKS_ONLY=0
 SYNC_NVIM=0
 SET_SHELL=1
 KEY_REPEAT=1
+RAYCAST_HOTKEY=1
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=1 ;;
@@ -17,6 +18,7 @@ for arg in "$@"; do
     --skip-shell) SET_SHELL=0 ;;
     --key-repeat) KEY_REPEAT=1 ;;
     --skip-key-repeat) KEY_REPEAT=0 ;;
+    --skip-raycast-hotkey) RAYCAST_HOTKEY=0 ;;
     --help) cat <<'HELP'
 Usage: bash bootstrap.sh [options]
   --dry-run        Show actions without changing anything
@@ -24,8 +26,10 @@ Usage: bash bootstrap.sh [options]
   --sync-nvim      Also restore locked Neovim plugins (may run builds/install tools)
   --skip-shell     Skip setting Nushell as the default login shell
   --skip-key-repeat Skip applying faster macOS keyboard repeat settings
-By default, register Nushell as the login shell and apply KeyRepeat=1,
-InitialKeyRepeat=15. --links-only also skips both system settings.
+  --skip-raycast-hotkey Keep Cmd+Space on Spotlight instead of Raycast
+By default, register Nushell as the login shell, apply KeyRepeat=1,
+InitialKeyRepeat=15, and move Cmd+Space from Spotlight to Raycast.
+--links-only also skips these system settings.
 Existing configs are backed up beside their original path. Reruns preserve links.
 Requires macOS, Homebrew, and Xcode Command Line Tools for a full install.
 HELP
@@ -107,6 +111,8 @@ fi
 link_config "$ROOT/.config/nvim" "$TARGET_HOME/.config/nvim"
 link_config "$ROOT/.tmux.conf" "$TARGET_HOME/.tmux.conf"
 link_config "$ROOT/.config/herdr/config.toml" "$TARGET_HOME/.config/herdr/config.toml"
+link_config "$ROOT/.config/herdr-core/config.toml" "$TARGET_HOME/.config/herdr-core/config.toml"
+link_config "$ROOT/.config/rex/init.lua" "$TARGET_HOME/.config/rex/init.lua"
 link_config "$ROOT/.config/atuin/config.toml" "$TARGET_HOME/.config/atuin/config.toml"
 link_config "$ROOT/.config/nushell/config.nu" "$TARGET_HOME/Library/Application Support/nushell/config.nu"
 link_config "$ROOT/.config/ghostty/config.ghostty" "$TARGET_HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
@@ -132,5 +138,12 @@ fi
 if [ "$KEY_REPEAT" -eq 1 ] && [ "$LINKS_ONLY" -eq 0 ]; then
   run defaults write -g KeyRepeat -int 1
   run defaults write -g InitialKeyRepeat -int 15
+fi
+if [ "$RAYCAST_HOTKEY" -eq 1 ] && [ "$LINKS_ONLY" -eq 0 ]; then
+  # Hotkey 64 is "Show Spotlight search" (Cmd+Space); disable it and give Cmd+Space to Raycast.
+  run defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+    '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
+  run /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+  run defaults write com.raycast.macos raycastGlobalHotkey -string Command-49
 fi
 printf 'Bootstrap finished. Open a new terminal tab. Log out/in if key repeat changed.\n'

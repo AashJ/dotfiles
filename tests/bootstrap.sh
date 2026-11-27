@@ -16,6 +16,7 @@ DOTFILES_TARGET_HOME="$TARGET" bash "$ROOT/bootstrap.sh" --links-only > "$TEST_R
 [ "$(readlink "$TARGET/.tmux.conf")" = "$ROOT/.tmux.conf" ]
 [ "$(readlink "$TARGET/.config/herdr/config.toml")" = "$ROOT/.config/herdr/config.toml" ]
 [ ! -L "$TARGET/.config/herdr" ]
+[ "$(readlink "$TARGET/.config/rex/init.lua")" = "$ROOT/.config/rex/init.lua" ]
 [ "$(readlink "$TARGET/Library/Application Support/nushell/config.nu")" = "$ROOT/.config/nushell/config.nu" ]
 [ "$(readlink "$TARGET/Library/Application Support/com.mitchellh.ghostty/config.ghostty")" = "$ROOT/.config/ghostty/config.ghostty" ]
 BACKUP="$(find "$TARGET/.config/atuin" -name 'config.toml.backup.*')"
@@ -28,7 +29,7 @@ COPY="$TEST_ROOT/moved dotfiles"
 mkdir -p "$COPY"
 cp "$ROOT/bootstrap.sh" "$COPY/"
 mkdir -p "$COPY/.config/herdr"
-for config in nvim atuin nushell ghostty; do cp -R "$ROOT/.config/$config" "$COPY/.config/"; done
+for config in nvim atuin nushell ghostty rex; do cp -R "$ROOT/.config/$config" "$COPY/.config/"; done
 cp "$ROOT/.config/herdr/config.toml" "$COPY/.config/herdr/"
 cp "$ROOT/.tmux.conf" "$COPY/"
 DOTFILES_TARGET_HOME="$TARGET" bash "$COPY/bootstrap.sh" --links-only > "$TEST_ROOT/moved.log"
