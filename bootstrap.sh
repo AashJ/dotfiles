@@ -113,6 +113,14 @@ link_config "$ROOT/.tmux.conf" "$TARGET_HOME/.tmux.conf"
 link_config "$ROOT/.config/herdr/config.toml" "$TARGET_HOME/.config/herdr/config.toml"
 link_config "$ROOT/.config/herdr-core/config.toml" "$TARGET_HOME/.config/herdr-core/config.toml"
 link_config "$ROOT/.config/rex/init.lua" "$TARGET_HOME/.config/rex/init.lua"
+# A running Rex server keeps its old keymap until told to reload. Use Rex.app's CLI by
+# path (Homebrew's rex is unrelated) and don't start a server just to reload it.
+REX_CLI="$TARGET_HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+if [ -x "$REX_CLI" ]; then
+  if [ "$DRY_RUN" -eq 1 ]; then echo '[dry-run] rex config reload --autostart=false';
+  elif "$REX_CLI" config reload --autostart=false >/dev/null 2>&1; then echo 'Reloaded Rex config.';
+  else echo 'Rex server not running; config loads on next start.'; fi
+fi
 link_config "$ROOT/.config/atuin/config.toml" "$TARGET_HOME/.config/atuin/config.toml"
 link_config "$ROOT/.config/nushell/config.nu" "$TARGET_HOME/Library/Application Support/nushell/config.nu"
 link_config "$ROOT/.config/ghostty/config.ghostty" "$TARGET_HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
