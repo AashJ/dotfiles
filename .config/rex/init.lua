@@ -43,6 +43,10 @@ rex.bind("resize/left", "pane.resize", { direction = "left" })
 rex.bind("resize/down", "pane.resize", { direction = "down" })
 rex.bind("resize/up", "pane.resize", { direction = "up" })
 rex.bind("resize/right", "pane.resize", { direction = "right" })
+rex.bind("resize/h", "pane.resize", { direction = "left" })
+rex.bind("resize/j", "pane.resize", { direction = "down" })
+rex.bind("resize/k", "pane.resize", { direction = "up" })
+rex.bind("resize/l", "pane.resize", { direction = "right" })
 
 -- Vim-aware pane navigation (replaces vim-tmux-navigator / vim-herdr-navigation).
 -- When Vim, Neovim or fzf is in the foreground, the key goes to it; otherwise
