@@ -11,6 +11,10 @@ rex.bind("ctrl+b>q", "pane.close")
 rex.bind("ctrl+b>m", "pane.zoom")
 rex.bind("ctrl+b>shift+r", "client.config.reload")
 
+-- Copy mode (tmux)
+rex.bind("ctrl+b>[", "pane.copy_mode.enter")
+rex.bind("ctrl+b>]", "pane.paste")
+
 -- Pane focus (Herdr)
 rex.bind("ctrl+b>left", "pane.focus", { direction = "left" })
 rex.bind("ctrl+b>down", "pane.focus", { direction = "down" })
